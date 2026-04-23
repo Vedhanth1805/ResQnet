@@ -1,60 +1,71 @@
-# 🛰️ ResQNet — Offline-First Disaster Response System
+<p align="center">
+  <img src="assets/banner.png" alt="ResQNet Banner" width="100%">
+</p>
 
-ResQNet is a comprehensive, offline-first disaster response platform designed to bridge the gap between victims and rescue volunteers during emergencies. It features real-time SOS signaling, multilingual voice processing, and live geospatial tracking.
+# 🛰️ ResQNet — Global Offline-First Disaster Response Platform
+
+ResQNet is a high-performance, offline-first disaster response systems designed to bridge the critical communication gap between victims and rescue teams during emergencies. Built with resilience and speed in mind, it provides real-time situational awareness even in the most challenging environments.
 
 ## 🌟 Key Features
 
-- **Multilingual SOS Submission**: Victims can send SOS signals with voice recordings, which are automatically transcribed and translated.
-- **Real-Time Volunteer Dashboard**: A central "Mission Control" for volunteers to monitor incoming incidents and coordinate rescues.
-- **Live Geospatial Tracking**: Track victim locations in real-time to optimize rescue routes.
-- **Offline-First PWA**: The victim application is designed as a Progressive Web App (PWA) to ensure functionality even with spotty connectivity.
-- **Micro-Animations & Premium UI**: A modern, responsive design with a focus on usability during high-stress situations.
+- **Multilingual SOS Submission**: One-tap SOS with voice recording including automatic transcription and multi-language translation.
+- **Mission Control Dashboard**: A premium, real-time command center for volunteers with live incident feeds and priority triaging.
+- **Live Geospatial Tracking**: High-precision tracking of victims and rescue assets on an interactive map.
+- **Offline-First PWA**: Progressive Web App architecture ensures the victim application remains functional without a stable internet connection.
+- **Glassmorphism UI**: A cutting-edge, high-contrast design optimized for visibility and ease of use in high-stress situations.
+
+## 🏗️ Architecture Overview
+
+```mermaid
+graph TD
+    A[Victim Mobile App / PWA] -->|WebSocket/REST| B[ResQNet Backend]
+    C[Volunteer Dashboard] -->|WebSocket/REST| B
+    B --> D[(SQLite Database)]
+    B --> E[OpenAI Whisper Service]
+    E -->|Transcriptions| B
+    B -->|Real-time Alerts| C
+```
 
 ## 🛠️ Technical Stack
 
-- **Backend**: Python (FastAPI), Uvicorn, SQLite
-- **Frontend**: JavaScript, Vite, Vanilla CSS
-- **Communication**: WebSockets for real-time updates
-- **AI/ML**: OpenAI Whisper for voice-to-text processing (configurable)
+- **Core**: Python 3.11+, FastAPI, WebSockets
+- **Frontend**: Vite, JavaScript (ES6+), Vanilla CSS (Custom Design System)
+- **Data**: SQLite, SQLAlchemy
+- **Deployment**: Local networking via `start.sh` with automated venv management
 
 ## 🚀 Quick Start
 
-### 📋 Prerequisites
+Ensure you have Python 3.11+ installed.
 
-- Python 3.11 or higher
-- `git`
+```bash
+# Clone the project
+git clone https://github.com/Vedhanth1805/ResQnet.git
+cd ResQnet
 
-### 🔧 Setup
+# Launch the platform
+chmod +x start.sh
+./start.sh
+```
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Vedhanth1805/ResQnet.git
-   cd ResQnet
-   ```
+### 📱 Mobile Access
 
-2. **Run the start script**:
-   The provided `start.sh` script automates the environment setup, including virtual environment creation and dependency installation.
-   ```bash
-   chmod +x start.sh
-   ./start.sh
-   ```
+ResQNet is designed for cross-device synchronization. Access the victim app on your mobile phone by navigating to:
+`https://<YOUR_LOCAL_IP>:8000/victim`
 
-### 📱 Accessing the Platform
+> [!TIP]
+> Use the IP address shown in the terminal after running `./start.sh`.
 
-- **Victim App**: `https://localhost:8000/victim`
-- **Volunteer Dashboard**: `https://localhost:8000/dashboard`
-- **API Documentation**: `https://localhost:8000/api/docs`
+## 🗺️ Roadmap
 
-> [!IMPORTANT]
-> When accessing the platform from a mobile device on a local network (e.g., `https://192.168.1.x:8000`), you will see a certificate warning. You **must** proceed (under Advanced) to allow microphone access for the voice SOS features.
+- [ ] **AI-Powered Triaging**: Automated incident prioritization based on SOS content analysis.
+- [ ] **Mesh Networking**: Peer-to-peer communication between victim devices when cellular towers are down.
+- [ ] **Drone Integration**: Automated drone dispatching to SOS coordinates for initial reconnaissance.
+- [ ] **Satellite Sync**: Low-bandwidth synchronization with global emergency satellite networks.
 
-## 📁 Project Structure
+## 🤝 Contributing
 
-- `ResQnet/backend`: Python API and database logic.
-- `ResQnet/frontend`: Source code for various dashboard and app components.
-- `victim/` & `volunteer/`: Static frontend entry points.
-- `start.sh`: Unified launcher and manager for the platform.
+We welcome contributions! Please see our [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to get started.
 
-## 📄 License
+## ⚖️ License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
