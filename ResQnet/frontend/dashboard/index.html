@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <title>ResQNet Command Center</title>
+  <link rel="stylesheet" href="/dashboard/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">R</div>
+        <div>
+          <h1>ResQNet</h1>
+          <span class="version-tag">Command Center v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <span class="nav-group-title">Operations</span>
+        <div class="nav-item active" data-section="feed">
+          <span class="nav-icon">&#9889;</span> Live Feed
+        </div>
+        <div class="nav-item" data-section="map">
+          <span class="nav-icon">&#127758;</span> Tactical Map
+        </div>
+        <div class="nav-item" data-section="analytics">
+          <span class="nav-icon">&#128200;</span> Analytics
+        </div>
+      </nav>
+
+      <div class="volunteer-section">
+        <h3>Volunteer Registration</h3>
+        <div class="vol-form">
+          <input id="vol-name" class="form-input" placeholder="Your name" />
+          <select id="vol-specialty" class="form-select">
+            <option value="general">General Responder</option>
+            <option value="medical">Medical / Paramedic</option>
+            <option value="search">Search & Rescue</option>
+            <option value="fire">Fire & Hazmat</option>
+          </select>
+          <button id="register-vol" class="btn-register">Register</button>
+          <button id="detect-vol-loc" class="btn-gps">Use GPS Location</button>
+        </div>
+        <div id="vol-info" class="vol-status">Not registered yet</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2>Mission Control</h2>
+          <p class="topbar-sub">Real-time SOS feed, heatmap & rescue routing</p>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-badge danger">
+            <span class="stat-value" id="stat-active">0</span>
+            <span class="stat-label">Active</span>
+          </div>
+          <div class="stat-badge warning">
+            <span class="stat-value" id="stat-claimed">0</span>
+            <span class="stat-label">Claimed</span>
+          </div>
+          <div class="stat-badge success">
+            <span class="stat-value" id="stat-resolved">0</span>
+            <span class="stat-label">Resolved</span>
+          </div>
+          <div class="stat-badge info">
+            <span class="stat-value" id="stat-vols">0</span>
+            <span class="stat-label">Volunteers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <div class="grid-2">
+          <!-- Left: SOS Feed -->
+          <div class="panel">
+            <div class="panel-title">
+              <span class="pulse-dot"></span>
+              Live SOS Feed
+              <span class="feed-count" id="feed-count">0 signals</span>
+            </div>
+            <div class="feed-list" id="feed-list">
+              <div class="empty-state">
+                <span class="empty-icon">&#128225;</span>
+                <p>Waiting for incoming SOS signals...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="right-col">
+            <!-- Map -->
+            <div class="panel map-panel">
+              <div class="panel-title">Tactical Heatmap</div>
+              <div id="map" class="map-container"></div>
+            </div>
+
+            <!-- Analytics -->
+            <div class="panel analytics-panel">
+              <div class="panel-title">Quick Analytics</div>
+              <div class="analytics-grid">
+                <div class="analytics-card">
+                  <span class="analytics-label">Total SOS</span>
+                  <span class="analytics-value" id="chart-total">0</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-label">Active</span>
+                  <span class="analytics-value danger-text" id="chart-active">0</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-label">Claimed</span>
+                  <span class="analytics-value warning-text" id="chart-claimed">0</span>
+                </div>
+                <div class="analytics-card">
+                  <span class="analytics-label">Resolved</span>
+                  <span class="analytics-value success-text" id="chart-resolved">0</span>
+                </div>
+              </div>
+              <div class="bar-group">
+                <div class="bar-row">
+                  <span class="bar-label">Active</span>
+                  <div class="bar-track"><div id="bar-active" class="bar-fill danger-bg"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Claimed</span>
+                  <div class="bar-track"><div id="bar-claimed" class="bar-fill warning-bg"></div></div>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Resolved</span>
+                  <div class="bar-track"><div id="bar-resolved" class="bar-fill success-bg"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+  <script src="/dashboard/app.js"></script>
+</body>
+</html>

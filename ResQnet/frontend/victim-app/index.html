@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff1744" />
+  <meta name="description" content="ResQNet SOS — Emergency rescue alert system. Send SOS even offline." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ResQNet SOS" />
+  <title>ResQNet SOS</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+7qZ1z5sKZtL2LxaQJ/UKVx2Z4x6KDQKkMxkO8y+I=" crossorigin="" />
+</head>
+<body>
+
+<!-- PWA Install Banner -->
+<div id="pwa-banner" style="display:none;">
+  <div id="pwa-banner-inner">
+    <div>
+      <div style="font-weight:700;font-size:.85rem;">Install ResQNet SOS</div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.7);margin-top:2px;">Works offline — like a real app</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="pwa-install-btn" style="background:#ff1744;color:white;border:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">Install</button>
+      <button id="pwa-dismiss-btn" style="background:none;border:none;color:rgba(255,255,255,.5);font-size:1.2rem;cursor:pointer;padding:4px;">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- iOS install tip (shown only on iOS Safari) -->
+<div id="ios-tip" style="display:none;">
+  Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install ResQNet SOS as an app 📱
+  <button onclick="document.getElementById('ios-tip').style.display='none'" style="background:none;border:none;color:rgba(255,255,255,.6);font-size:1rem;cursor:pointer;margin-left:8px;">✕</button>
+</div>
+
+<div id="app">
+
+  <!-- Top Bar -->
+  <div id="top-bar">
+    <div id="logo">
+      <div class="dot"></div>
+      <span>ResQNet</span>
+    </div>
+    <select id="lang-select" aria-label="Select language">
+      <option value="en">🇬🇧 English</option>
+      <option value="hi">🇮🇳 हिंदी</option>
+      <option value="ta">🇮🇳 தமிழ்</option>
+      <option value="te">🇮🇳 తెలుగు</option>
+      <option value="kn">🇮🇳 ಕನ್ನಡ</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="ar">🌍 العربية</option>
+    </select>
+  </div>
+
+  <!-- Status Bar -->
+  <div id="status-bar">
+    <div class="status-chip" id="net-status">
+      <div class="dot"></div>
+      <span id="net-label">Checking...</span>
+    </div>
+    <div class="status-chip" id="gps-status">
+      <div class="dot"></div>
+      <span id="gps-label">GPS Off</span>
+    </div>
+    <div class="status-chip" id="queue-status" style="display:none;">
+      <div class="dot" style="background:#ff6d00;"></div>
+      <span id="queue-label">Queued</span>
+    </div>
+  </div>
+
+  <!-- Offline Banner -->
+  <div id="offline-banner">
+    ⚡ Offline mode — SOS will be queued and sent when connection restores
+  </div>
+
+  <!-- Scrollable Content -->
+  <div id="scroll-content">
+
+    <!-- SOS Title -->
+    <div class="sos-title">
+      <h1 id="ui-headline">Emergency SOS</h1>
+      <p id="ui-subline">Tap the button to send your location to rescuers</p>
+    </div>
+
+    <!-- THE SOS BUTTON -->
+    <div id="sos-btn-wrap" role="main">
+      <div class="sos-ring"></div>
+      <div class="sos-ring"></div>
+      <div class="sos-ring"></div>
+      <button id="sos-btn" aria-label="Send SOS — tap to call for rescue">
+        <span class="btn-icon">🆘</span>
+        <span class="btn-label" id="btn-text">SOS</span>
+        <span class="btn-sub" id="btn-sub">TAP TO SEND HELP</span>
+      </button>
+    </div>
+
+    <!-- GPS Card -->
+    <div id="gps-card">
+      <span id="gps-icon">📡</span>
+      <div id="gps-info">
+        <div class="gps-label">GPS Location</div>
+        <div id="gps-coords">Acquiring signal...</div>
+        <div id="gps-accuracy"></div>
+      </div>
+    </div>
+
+    <!-- Rescue Tracker -->
+    <div id="rescue-track-card" style="display:none;">
+      <div class="rt-head">🚁 Rescue Team Tracking</div>
+      <div id="rt-status">Waiting for volunteer assignment...</div>
+      <div id="rt-volunteer" style="display:none;"></div>
+      <div id="rt-open-map-btn" style="display:none; text-align:center; padding:10px; background:rgba(25,118,210,0.15); border:1px solid rgba(25,118,210,0.3); border-radius:12px; margin-top:10px; color:#82b1ff; font-weight:700; cursor:pointer;" title="Opens live navigation path">📍 Open Google Maps Tracker</div>
+    </div>
+
+    <!-- Message Input -->
+    <div id="message-section">
+      <label for="sos-message" id="msg-label">Describe your situation (optional)</label>
+      <textarea id="sos-message" placeholder="e.g. Trapped under rubble, 3rd floor..."></textarea>
+    </div>
+
+    <!-- Voice SOS Recording -->
+    <div id="voice-record-section">
+      <div class="vr-header">
+        <span class="vr-title">🎤 Voice SOS</span>
+        <select id="voice-lang-select" class="vr-lang">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिंदी</option>
+          <option value="ta-IN">தமிழ்</option>
+          <option value="te-IN">తెలుగు</option>
+          <option value="kn-IN">ಕನ್ನಡ</option>
+          <option value="ur-PK">اردو</option>
+          <option value="mr-IN">मराठी</option>
+          <option value="fr-FR">Français</option>
+          <option value="ar-SA">عربي</option>
+        </select>
+      </div>
+      <div class="vr-sub">Hold to record — describe your situation in any language. Volunteers will hear and read your message.</div>
+      <div class="vr-btn-wrap">
+        <button id="voice-record-btn" class="vr-btn">
+          <span class="vr-btn-icon">🎤</span>
+          <span id="vr-btn-label">Hold to Record</span>
+        </button>
+        <input id="voice-file-input" type="file" accept="audio/*" capture style="display:none" />
+        <canvas id="vr-waveform" class="vr-wave" width="180" height="48"></canvas>
+      </div>
+      <div id="vr-transcript" class="vr-transcript" style="display:none">
+        <div class="vr-transcript-label">📝 Live Caption:</div>
+        <div id="vr-transcript-text" class="vr-transcript-text"></div>
+      </div>
+      <div id="vr-status" class="vr-status"></div>
+    </div>
+
+    <!-- Phone Input -->
+    <div id="phone-section">
+      <label for="phone-input" id="phone-label">Your phone number (for SMS confirmation)</label>
+      <input id="phone-input" type="tel" placeholder="+91XXXXXXXXXX" />
+    </div>
+
+    <!-- Feature Toggles — Voice Trigger only; crowd toggle hidden for JS compat -->
+    <div id="feature-toggles">
+      <input type="checkbox" id="crowd-toggle" style="display:none" />
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label" id="voice-label">Voice SOS Trigger</div>
+          <div class="toggle-sub" id="voice-sub">Say "SOS" 3 times to auto-send alert</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="voice-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Hidden crowd banner kept for JS compat -->
+    <div id="crowd-banner" role="alert" style="display:none"></div>
+
+    <!-- ══ OFFLINE OPTIONS — collapsible drawer ══════════════ -->
+    <details id="offline-drawer" class="offline-drawer">
+      <summary class="offline-drawer-summary">
+        <span class="od-icon">📡</span>
+        <span class="od-label">No Internet? Offline SOS Options</span>
+        <span class="od-arrow">›</span>
+      </summary>
+
+      <!-- SMS Panel -->
+      <div id="sms-panel">
+        <div class="alt-panel-header">
+          <span class="alt-panel-icon">📱</span>
+          <div>
+            <div class="alt-panel-title">SMS SOS — No Internet Needed</div>
+            <div class="alt-panel-sub">Works on any basic phone with cellular signal</div>
+          </div>
+          <div id="sms-sim-badge" style="display:none;">DEMO</div>
+        </div>
+        <div class="sms-number-box">
+          <div class="sms-number-label">Text this number:</div>
+          <div class="sms-number-row">
+            <div id="sms-number" class="sms-number">Loading...</div>
+            <button id="copy-sms-btn" class="copy-btn" title="Copy number">⎘ Copy</button>
+          </div>
+        </div>
+        <div class="sms-templates" id="sms-templates">
+          <div class="sms-tpl-header">Message formats that work:</div>
+        </div>
+        <div class="sms-steps">
+          <div class="sms-step"><span class="step-num">1</span> Open your phone's Messages app</div>
+          <div class="sms-step"><span class="step-num">2</span> Text the number above with your location</div>
+          <div class="sms-step"><span class="step-num">3</span> You will receive a confirmation SMS</div>
+          <div class="sms-step"><span class="step-num">4</span> Rescuers see your SOS pin on their map</div>
+        </div>
+      </div>
+
+      <!-- WiFi Hotspot Mode -->
+      <div id="lan-panel">
+        <div class="alt-panel-header">
+          <span class="alt-panel-icon">📡</span>
+          <div>
+            <div class="alt-panel-title">WiFi Hotspot Mode</div>
+            <div class="alt-panel-sub">Connect via rescue team's local WiFi hotspot</div>
+          </div>
+        </div>
+        <div class="lan-body">
+          <p class="lan-desc">If a rescue volunteer is running ResQNet on a mobile hotspot nearby, connect to their WiFi and enter their device IP to route SOS directly — no internet needed.</p>
+          <div class="lan-input-row">
+            <input id="lan-ip" class="lan-ip-input" placeholder="192.168.x.x" />
+            <button id="lan-connect-btn" class="lan-btn">Connect</button>
+          </div>
+          <div id="lan-status" class="lan-status"></div>
+          <div class="lan-tip">💡 Ask a volunteer for their device IP address.</div>
+        </div>
+      </div>
+    </details>
+
+    <p class="swipe-hint" id="hint-text">Your data is transmitted securely over encrypted channels</p>
+
+  </div><!-- end scroll-content -->
+
+</div><!-- end app -->
+
+<!-- Toast -->
+<div id="toast" role="alert" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

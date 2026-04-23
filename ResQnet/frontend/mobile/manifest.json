@@ -1,0 +1,21 @@
+{
+  "name": "ResQNet Victim App",
+  "short_name": "ResQNet",
+  "start_url": "/mobile/",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "description": "Report SOS from mobile with voice, location, and live rescue updates.",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/2F2F7A/FFFFFF?text=R",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/23234e/FFFFFF?text=R",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

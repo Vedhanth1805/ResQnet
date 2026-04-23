@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <title>ResQNet SOS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-mark">R</div>
+      <div>
+        <h1 class="app-title">ResQNet SOS</h1>
+        <p class="app-sub">Emergency distress reporting</p>
+      </div>
+      <div class="connection-dot" id="connection-dot" title="Connection status"></div>
+    </header>
+
+    <!-- Status Card -->
+    <section class="card status-card">
+      <div class="status-icon" id="status-icon">&#128205;</div>
+      <div>
+        <h2 id="status-heading">Locating you...</h2>
+        <p id="status-text" class="status-sub">Acquiring GPS signal</p>
+      </div>
+      <div class="status-tags">
+        <span id="gps-status" class="tag">GPS</span>
+        <span id="network-status" class="tag dim">Offline</span>
+      </div>
+    </section>
+
+    <!-- SOS Input -->
+    <section class="card">
+      <label class="field-label">Language</label>
+      <select id="language" class="field-select">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="ta">Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="kn">Kannada</option>
+        <option value="ml">Malayalam</option>
+      </select>
+
+      <label class="field-label">Describe the emergency</label>
+      <textarea id="text-message" placeholder="What's happening? Include details like injuries, people trapped, hazards..." rows="4"></textarea>
+
+      <label class="field-label">Voice Recording</label>
+      <div class="voice-row">
+        <button id="record-button" class="btn-voice">
+          <span class="mic-icon">&#127908;</span> Record
+        </button>
+        <button id="stop-button" class="btn-voice btn-stop" disabled>
+          <span>&#9632;</span> Stop
+        </button>
+        <div class="recording-indicator" id="recording-indicator" style="display:none;">
+          <span class="rec-dot"></span> Recording...
+        </div>
+      </div>
+
+      <label class="field-label">Transcript</label>
+      <textarea id="voice-transcript" placeholder="Voice transcript appears here..." rows="2" readonly class="transcript-area"></textarea>
+    </section>
+
+    <!-- SOS Button -->
+    <section class="card sos-card">
+      <button id="sos-button" class="sos-button">
+        <span class="sos-icon">&#128680;</span>
+        SEND SOS NOW
+      </button>
+      <p id="submit-hint" class="hint">Your location and message are sent instantly to rescue command.</p>
+    </section>
+
+    <!-- Tracking Card -->
+    <section class="card tracking-card" id="tracking-section">
+      <div class="tracking-header">
+        <div>
+          <h3>Rescue Status</h3>
+          <span id="sos-id" class="sos-id-tag">No active SOS</span>
+        </div>
+        <button id="track-button" class="btn-track" disabled>Track</button>
+      </div>
+
+      <!-- Volunteer Info -->
+      <div id="volunteer-info" class="volunteer-card" style="display:none">
+        <div class="vol-avatar">&#128694;</div>
+        <div class="vol-details">
+          <strong id="volunteer-name">--</strong>
+          <span id="volunteer-specialty">--</span>
+        </div>
+      </div>
+
+      <!-- ETA Display -->
+      <div id="eta-display" class="eta-card" style="display:none">
+        <div class="eta-label">Arriving in</div>
+        <div id="eta-time" class="eta-value">--</div>
+        <div id="distance-display" class="eta-sub">--</div>
+      </div>
+
+      <!-- Live Map -->
+      <div id="live-map-container" style="display:none">
+        <div id="rt-map" class="tracking-map"></div>
+      </div>
+
+      <button id="live-track-button" class="btn-live-track" style="display:none">
+        Open Full Tracking View
+      </button>
+
+      <p id="track-info" class="hint">After sending SOS, tap Track to see volunteer assignment.</p>
+    </section>
+
+    <!-- Quick Links -->
+    <section class="card links-card">
+      <a href="/dashboard" class="link-row">
+        <span>Volunteer Dashboard</span>
+        <span class="arrow">&rarr;</span>
+      </a>
+      <a href="/victim-tracker" class="link-row">
+        <span>Full Tracking View</span>
+        <span class="arrow">&rarr;</span>
+      </a>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

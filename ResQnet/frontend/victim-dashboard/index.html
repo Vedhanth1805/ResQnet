@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>ResQNet Victim Dashboard</title>
+  <link rel="stylesheet" href="/victim-dashboard/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <div class="victim-dashboard">
+    <header class="critical-header">
+      <div class="header-left">
+        <h1>🚨 RESCUE STATUS</h1>
+        <p id="status-label">Initializing...</p>
+      </div>
+      <div class="header-right">
+        <div class="badge-group">
+          <span id="sos-id-badge" class="badge critical">SOS: WAITING</span>
+          <span id="status-badge" class="badge pending">PENDING</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <section class="panel critical-panel">
+        <div class="panel-title">ACTIVE SOS SIGNAL</div>
+        <div class="sos-details">
+          <div class="detail-row">
+            <span class="label">Location:</span>
+            <span id="location-coords" class="value">---, ---</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Status:</span>
+            <span id="sos-status" class="value status-pending">WAITING FOR RESCUE</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Message:</span>
+            <span id="sos-message" class="value">No message</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Sent At:</span>
+            <span id="sos-time" class="value">--:--:--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel rescue-panel">
+        <div class="panel-title">RESCUE ASSIGNMENT</div>
+        <div class="rescue-details" id="rescue-details">
+          <div class="no-assignment">
+            <p>⏳ Waiting for volunteer assignment...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel volunteer-panel">
+        <div class="panel-title">ASSIGNED VOLUNTEER</div>
+        <div class="volunteer-card" id="volunteer-info">
+          <div class="no-data">No volunteer assigned yet</div>
+        </div>
+      </section>
+
+      <section class="panel map-panel">
+        <div class="panel-title">LIVE RESCUE MAP</div>
+        <div id="map-container" class="map-container"></div>
+      </section>
+
+      <section class="panel action-panel">
+        <div class="panel-title">QUICK ACTIONS</div>
+        <div class="action-buttons">
+          <button id="refresh-btn" class="action-btn refresh-btn">↻ REFRESH STATUS</button>
+          <button id="cancel-btn" class="action-btn cancel-btn">✕ CANCEL SOS</button>
+          <button id="emergency-btn" class="action-btn emergency-btn">🆘 EMERGENCY ALERT</button>
+        </div>
+      </section>
+
+      <section class="panel translation-panel">
+        <div class="panel-title">VOICE TRANSCRIPT</div>
+        <div class="transcript-box">
+          <div class="transcript-original">
+            <strong>Original:</strong>
+            <p id="transcript-original">No voice message recorded</p>
+          </div>
+          <div class="transcript-translated">
+            <strong>Translated (English):</strong>
+            <p id="transcript-translated">No translation available</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/victim-dashboard/app.js"></script>
+</body>
+</html>

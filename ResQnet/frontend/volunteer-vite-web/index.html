@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#04070f" />
+  <title>ResQNet Mission Control</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">🆘</div>
+    <div class="nav-item active" onclick="showSection('feed', this)">
+      <span class="nav-icon">🔔</span>
+      <span>Live Feed</span>
+    </div>
+    <div class="nav-item" onclick="showSection('map', this)">
+      <span class="nav-icon">🗺️</span>
+      <span>Map</span>
+    </div>
+    <div class="nav-item" onclick="showSection('navigate', this)" id="nav-tab-navigate">
+      <span class="nav-icon">🧭</span>
+      <span>Navigate</span>
+    </div>
+    <div class="nav-item" onclick="showSection('volunteer', this)">
+      <span class="nav-icon">👤</span>
+      <span>My Profile</span>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">ResQNet <span>Mission Control</span></div>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat-pill"><div class="dot dot-red"></div> <span id="stat-active">0</span> Active</div>
+        <div class="stat-pill"><div class="dot dot-blue"></div> <span id="stat-claimed">0</span> Claimed</div>
+        <div class="stat-pill"><div class="dot dot-green"></div> <span id="stat-resolved">0</span> Resolved</div>
+        <div class="stat-pill"><div class="dot dot-orange"></div> <span id="stat-vols">0</span> Volunteers</div>
+      </div>
+      <div class="ws-status">
+        <div class="ws-dot" id="ws-dot"></div>
+        <span id="ws-label">Connecting...</span>
+      </div>
+    </header>
+
+    <!-- Content grid -->
+    <div class="content-area">
+      <!-- Live Feed card -->
+      <article class="card feed-card" id="section-feed">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">🚨</span> Live SOS Feed</div>
+            <div class="card-subtitle">All incoming distress signals — sorted by priority</div>
+          </div>
+        </div>
+        <div class="feed-body" id="feed-list">
+          <div class="empty-state">
+            <div class="es-icon">📡</div>
+            <p>No active SOS signals right now.<br/>New alerts will appear here instantly.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Map card -->
+      <article class="card map-card" id="section-map">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">🗺️</span> Tactical Map</div>
+            <div class="card-subtitle">Live heatmap &amp; route tracking</div>
+          </div>
+          <div>
+            <button class="btn btn-secondary btn-sm" id="heatmapToggleBtn" onclick="toggleHeatmap()">🔥 Hide Heatmap</button>
+          </div>
+        </div>
+        <div class="map-body">
+          <div id="map"></div>
+        </div>
+      </article>
+
+      <!-- Volunteer card -->
+      <article class="card vol-card" id="section-volunteer">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">👤</span> Volunteer Profile</div>
+            <div class="card-subtitle">Register to claim rescue missions</div>
+          </div>
+        </div>
+        <div class="vol-body">
+          <div class="form-row">
+            <div>
+              <div class="field-label">Your Name</div>
+              <input id="vol-name" class="field-input" placeholder="Enter your name" />
+            </div>
+            <div>
+              <div class="field-label">Specialty</div>
+              <select id="vol-specialty" class="field-input">
+                <option value="general">General Responder</option>
+                <option value="medical">Medical / Paramedic</option>
+                <option value="search">Search &amp; Rescue</option>
+                <option value="fire">Fire &amp; Hazmat</option>
+                <option value="logistics">Logistics</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="register-vol" class="btn btn-primary">✅ Save &amp; Register</button>
+            <button id="detect-vol-loc" class="btn btn-secondary">📍 Use GPS Location</button>
+          </div>
+          <div class="vol-info-box" id="vol-info"></div>
+          <!-- Analytics mini -->
+          <div id="analytics-mini" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top:4px;">
+            <div style="background:rgba(255,68,84,0.1);border:1px solid rgba(255,68,84,0.2);border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;color:#ff4454;" id="chart-active">0</div>
+              <div style="font-size:0.7rem;color:#7a93c5;margin-top:4px;">ACTIVE</div>
+            </div>
+            <div style="background:rgba(91,143,255,0.1);border:1px solid rgba(91,143,255,0.2);border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;color:#5b8fff;" id="chart-claimed">0</div>
+              <div style="font-size:0.7rem;color:#7a93c5;margin-top:4px;">CLAIMED</div>
+            </div>
+            <div style="background:rgba(34,208,110,0.1);border:1px solid rgba(34,208,110,0.2);border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;color:#22d06e;" id="chart-resolved">0</div>
+              <div style="font-size:0.7rem;color:#7a93c5;margin-top:4px;">RESOLVED</div>
+            </div>
+            <div style="background:rgba(255,176,58,0.1);border:1px solid rgba(255,176,58,0.2);border-radius:12px;padding:12px;text-align:center;">
+              <div style="font-size:1.4rem;font-weight:900;color:#ffb03a;" id="chart-total">0</div>
+              <div style="font-size:0.7rem;color:#7a93c5;margin-top:4px;">TOTAL</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+      <!-- ═══ NAVIGATION PANEL ═══ -->
+      <article class="card nav-card" id="section-navigate" style="display:none;">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">🧭</span> Live Navigation</div>
+            <div class="card-subtitle">Real-time turn-by-turn routing to victim</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="nav-mission-badge" id="navMissionId" style="display:none;"></div>
+            <button class="btn btn-nav-voice" id="navVoiceBtn" onclick="navToggleVoice()" title="Toggle Voice">🔊</button>
+            <button class="btn btn-secondary" onclick="navPauseResume()" id="navPlayBtn">▶ Start</button>
+            <button class="btn btn-translate" onclick="navRecalc()" title="Recalculate">🔄 Reroute</button>
+          </div>
+        </div>
+
+        <div class="nav-layout">
+
+          <!-- Left: Stats + Directions -->
+          <div class="nav-sidebar">
+
+            <!-- Victim Info -->
+            <div class="nav-info-card" id="navVictimCard" style="display:none;">
+              <div class="nav-info-header"><i class="fa-solid fa-person-falling-burst"></i> VICTIM</div>
+              <div class="nav-victim-name" id="navVictimName">SOS #—</div>
+              <div class="nav-victim-msg" id="navVictimMsg"></div>
+            </div>
+
+            <!-- Stats -->
+            <div class="nav-stats-grid">
+              <div class="nav-stat">
+                <div class="nav-stat-icon"><i class="fa-solid fa-route"></i></div>
+                <div class="nav-stat-val" id="navDistLeft">--</div>
+                <div class="nav-stat-lbl">Left</div>
+              </div>
+              <div class="nav-stat">
+                <div class="nav-stat-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="nav-stat-val" id="navETA">--</div>
+                <div class="nav-stat-lbl">ETA</div>
+              </div>
+              <div class="nav-stat">
+                <div class="nav-stat-icon"><i class="fa-solid fa-road"></i></div>
+                <div class="nav-stat-val" id="navTotal">--</div>
+                <div class="nav-stat-lbl">Total</div>
+              </div>
+              <div class="nav-stat">
+                <div class="nav-stat-icon"><i class="fa-solid fa-gauge"></i></div>
+                <div class="nav-stat-val" id="navSpeed">--</div>
+                <div class="nav-stat-lbl">km/h</div>
+              </div>
+            </div>
+
+            <!-- Current Instruction -->
+            <div class="nav-direction-card" id="navDirectionCard">
+              <div class="nav-dir-arrow" id="navArrow"><i class="fa-solid fa-arrow-up"></i></div>
+              <div class="nav-dir-text" id="navDirText">Waiting for route…</div>
+              <div class="nav-dir-dist" id="navDirDist"></div>
+            </div>
+
+            <!-- Steps List -->
+            <div class="nav-steps-wrap">
+              <div class="nav-steps-header">
+                <span>ROUTE STEPS</span>
+                <span class="nav-step-badge" id="navStepBadge">0 steps</span>
+              </div>
+              <div class="nav-steps-list" id="navStepsList">
+                <div style="color:#555;padding:16px;text-align:center;font-size:0.8rem;">Accept an SOS and click Navigate to begin</div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Map -->
+          <div class="nav-map-wrap">
+            <div id="nav-map"></div>
+            <div class="nav-map-bar" id="navMapBar">
+              <span id="navGPS"><i class="fa-solid fa-signal"></i> GPS</span>
+              <span id="navCoords">Acquiring…</span>
+              <span id="navOffRoute" style="display:none;color:#ffd600;"><i class="fa-solid fa-triangle-exclamation"></i> OFF ROUTE</span>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+<script type="module" src="/main.js"></script>
+<script>
+function showSection(name, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  
+  const grid = document.querySelector('.content-area > div') || document.querySelector('.content-grid');
+  if (name === 'map' || name === 'navigate') {
+    grid?.classList.add('full-view');
+  } else {
+    grid?.classList.remove('full-view');
+  }
+
+  document.querySelectorAll('.card').forEach(c => c.style.display = 'none');
+  const target = document.getElementById('section-' + name);
+  if (target) target.style.display = 'flex';
+
+  // Fix Leaflet maps squashed issue
+  setTimeout(() => {
+    if (name === 'map' && window.map) { window.map.invalidateSize(); }
+    if (name === 'navigate' && window.navMap) { window.navMap.invalidateSize(); }
+  }, 400);
+}
+// Show Feed by default
+window.addEventListener('DOMContentLoaded', () => showSection('feed', document.querySelector('.nav-item.active')));
+</script>
+</body>
+</html>

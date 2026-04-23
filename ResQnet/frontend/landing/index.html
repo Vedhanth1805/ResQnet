@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResQNet — Unified Disaster Response</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #02050a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* Background subtle grid & glow */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(rgba(41,121,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(41,121,255,0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      z-index: -2;
+    }
+    body::after {
+      content: "";
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(41,121,255,0.15), transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      filter: blur(60px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fadeDown 0.8s ease-out;
+    }
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(to right, #ffffff, #82b1ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    p.subtitle {
+      font-size: 1.1rem;
+      color: #82b1ff;
+      opacity: 0.8;
+      max-width: 500px;
+      line-height: 1.5;
+    }
+
+    .portals {
+      display: flex;
+      gap: 30px;
+      perspective: 1000px;
+      max-width: 900px;
+      width: 100%;
+      padding: 0 20px;
+    }
+
+    .card {
+      flex: 1;
+      background: rgba(10, 16, 32, 0.6);
+      border: 1px solid rgba(80, 120, 255, 0.2);
+      border-radius: 24px;
+      padding: 50px 40px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(20px);
+      transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.8s ease-out backwards;
+    }
+    
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: var(--glow);
+      opacity: 0.5;
+      transition: opacity 0.4s;
+    }
+
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      background: rgba(15, 24, 45, 0.9);
+      border-color: var(--glow);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 40px var(--glow-shadow);
+    }
+    .card:hover::before { opacity: 1; }
+
+    .victim-card {
+      --glow: #ff1744;
+      --glow-shadow: rgba(255, 23, 68, 0.2);
+    }
+    .volunteer-card {
+      --glow: #2979ff;
+      --glow-shadow: rgba(41, 121, 255, 0.2);
+    }
+
+    .icon-wrap {
+      width: 80px; height: 80px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform 0.4s;
+    }
+    
+    .card:hover .icon-wrap { transform: scale(1.1) rotate(5deg); }
+
+    .victim-card .icon-wrap { background: radial-gradient(circle at top left, rgba(255,23,68,0.2), transparent); border-color: rgba(255,23,68,0.3); }
+    .volunteer-card .icon-wrap { background: radial-gradient(circle at top left, rgba(41,121,255,0.2), transparent); border-color: rgba(41,121,255,0.3); }
+
+    h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 12px; }
+    .victim-card h2 { color: #ff5252; }
+    .volunteer-card h2 { color: #82b1ff; }
+
+    p.desc { font-size: 0.9rem; color: #a0aec0; line-height: 1.6; margin-bottom: 30px; }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      border-radius: 100px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+    }
+    .victim-card .btn {
+      background: #d50000;
+      color: white;
+      box-shadow: 0 10px 20px rgba(213,0,0,0.3);
+    }
+    .volunteer-card .btn {
+      background: #1565c0;
+      color: white;
+      box-shadow: 0 10px 20px rgba(21,101,192,0.3);
+    }
+
+    .card:hover .btn { transform: translateY(-3px); }
+
+    .features {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #64748b;
+      text-align: left;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .features span { display: flex; align-items: center; gap: 8px; }
+    .features span::before { content: "✓"; color: var(--glow); font-weight: 800; }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .portals { flex-direction: column; }
+      h1 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ResQNet</h1>
+    <p class="subtitle">Unified Offline-First Disaster Emergency Platform</p>
+  </header>
+
+  <div class="portals">
+    <!-- Victim Portal -->
+    <a href="/victim" class="card victim-card">
+      <div class="icon-wrap">🚨</div>
+      <h2>I Need Help</h2>
+      <p class="desc">Send an emergency SOS directly to nearby volunteers. Works offline with automatic queuing.</p>
+      <div class="btn">Open SOS Portal</div>
+      <div class="features">
+        <span>Live GPS tracking & offline map fallback</span>
+        <span>Voice recording with auto-captions</span>
+        <span>Low-bandwidth queued transmission</span>
+      </div>
+    </a>
+
+    <!-- Volunteer Portal -->
+    <a href="/dashboard" class="card volunteer-card">
+      <div class="icon-wrap">🚁</div>
+      <h2>I Can Help</h2>
+      <p class="desc">Access the Mission Control dashboard to view, coordinate, and claim live rescue missions.</p>
+      <div class="btn">Mission Control</div>
+      <div class="features">
+        <span>Real-time WebSocket SOS feed</span>
+        <span>Voice message transcriptions & playback</span>
+        <span>Tactical heatmap & analytics</span>
+      </div>
+    </a>
+  </div>
+
+</body>
+</html>

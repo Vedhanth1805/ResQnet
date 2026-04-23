@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResQNet Victim Lite</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
+    .card { background: #111827; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    h1 { margin: 0 0 10px; font-size: 20px; }
+    label { font-size: 13px; color: #cbd5e1; display: block; margin-bottom: 6px; }
+    input, textarea, select, button { width: 100%; box-sizing: border-box; border-radius: 10px; border: 1px solid #475569; background: #0b1220; color: #e2e8f0; padding: 10px; margin-bottom: 10px; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { background: #ef4444; font-weight: 700; border: none; }
+    button.secondary { background: #2563eb; }
+    .status { font-size: 13px; color: #93c5fd; }
+    .ok { color: #86efac; }
+    .err { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Victim SOS Lite (Backup)</h1>
+      <div class="status">Use this if normal victim app is not working.</div>
+    </div>
+
+    <div class="card">
+      <label for="lang">Language</label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ta">Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="kn">Kannada</option>
+        <option value="ml">Malayalam</option>
+        <option value="hi">Hindi</option>
+      </select>
+
+      <label for="msg">Description</label>
+      <textarea id="msg" placeholder="Type your emergency message"></textarea>
+
+      <button id="sendTextBtn">Send SOS (Text + GPS)</button>
+    </div>
+
+    <div class="card">
+      <label for="audioFile">Voice Message File</label>
+      <input id="audioFile" type="file" accept="audio/*" capture />
+      <button id="sendVoiceBtn" class="secondary">Send SOS (Voice File + GPS)</button>
+    </div>
+
+    <div class="card">
+      <div id="gpsStatus" class="status">GPS: waiting...</div>
+      <div id="result" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const msgEl = document.getElementById("msg");
+    const langEl = document.getElementById("lang");
+    const audioFileEl = document.getElementById("audioFile");
+    const sendTextBtn = document.getElementById("sendTextBtn");
+    const sendVoiceBtn = document.getElementById("sendVoiceBtn");
+    const gpsStatusEl = document.getElementById("gpsStatus");
+    const resultEl = document.getElementById("result");
+
+    let lastCoords = null;
+
+    function setResult(text, ok = true) {
+      resultEl.textContent = text;
+      resultEl.className = "status " + (ok ? "ok" : "err");
+    }
+
+    function getLocation() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error("Geolocation not supported"));
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+            gpsStatusEl.textContent = `GPS: ${lastCoords.latitude.toFixed(5)}, ${lastCoords.longitude.toFixed(5)}`;
+            resolve(lastCoords);
+          },
+          (err) => reject(err),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 3000 }
+        );
+      });
+    }
+
+    async function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendTextSOS() {
+      try {
+        setResult("Getting GPS...", true);
+        const coords = lastCoords || await getLocation();
+        const payload = {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          message: msgEl.value.trim(),
+          language: langEl.value,
+          voice_note_b64: null,
+          voice_transcript: null,
+          voice_transcript_en: null
+        };
+        const resp = await fetch("/api/sos/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "Failed to send");
+        setResult(`SOS sent successfully. ID: ${data.id}`, true);
+      } catch (e) {
+        setResult("Send failed: " + e.message, false);
+      }
+    }
+
+    async function sendVoiceSOS() {
+      try {
+        const file = audioFileEl.files && audioFileEl.files[0];
+        if (!file) throw new Error("Please choose audio file first");
+        setResult("Getting GPS...", true);
+        const coords = lastCoords || await getLocation();
+        setResult("Encoding and sending voice...", true);
+        const b64 = await toBase64(file);
+        const payload = {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          message: msgEl.value.trim() || "Voice SOS",
+          language: langEl.value,
+          voice_note_b64: b64,
+          voice_transcript: null,
+          voice_transcript_en: null
+        };
+        const resp = await fetch("/api/sos/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || "Failed to send voice");
+        setResult(`Voice SOS sent successfully. ID: ${data.id}`, true);
+      } catch (e) {
+        setResult("Voice send failed: " + e.message, false);
+      }
+    }
+
+    sendTextBtn.addEventListener("click", sendTextSOS);
+    sendVoiceBtn.addEventListener("click", sendVoiceSOS);
+    getLocation().catch(() => { gpsStatusEl.textContent = "GPS: permission denied or unavailable"; });
+  </script>
+</body>
+</html>
